@@ -1,0 +1,534 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex,nofollow">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>BerryOps 本部コンソール</title>
+<meta name="claude:search" content="フランチャイズ加盟したいちご農園をまとめて管理する本部向けダッシュボードの構想デモ。品質と生産性のマップ、要対応リスト、農園ごとの詳細、ノウハウ（標準作業）の配信、人材と研修、出荷と販路、本部の収支と請求、加盟検討のかんばんを切り替えて見る。ワインレッドの帯に艶のあるいちごを描き、白いカードに数字を並べた管理画面。">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@500;600;700&family=Zen+Kaku+Gothic+New:wght@400;500;700;900&display=swap">
+<style>
+/* VOICE headquarters of a strawberry franchise: calm, exact, quietly luxurious
+   IDEA the farm's own BerryOps, ripened to wine for the head office: same berry, same cards, one level up
+   PICTURE the quality × productivity map where every member farm is one coloured dot you can open
+   COLOUR wine band, berry red for action, white cards; green / blue / amber / red only for farm health
+   TYPE Zen Kaku Gothic New 900 titles, 500 text; Inter Tight for every figure
+   LAYOUT wine band with nav, the finding as title and five figures; white cards overlap its edge; one column on phones */
+:root{color-scheme:light;
+--red:#E1243B;--wine:#7A0A1E;--ink:#2B0A10;--mut:#8C6B70;--bg:#FFF8F6;--line:#F2E2E3;--soft:#FDEEF0;
+--green:#17774A;--green-s:#E6F5EC;--amber:#A96300;--amber-s:#FFF0D6;--blue:#2C5BB8;--blue-s:#E8EFFC;
+--f:"Zen Kaku Gothic New","Hiragino Sans","Yu Gothic",sans-serif;--n:"Inter Tight","Zen Kaku Gothic New",sans-serif;
+--sh:0 18px 40px -24px rgba(120,10,30,.32),0 2px 6px -2px rgba(120,10,30,.06)}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:500 15px/1.65 var(--f);overflow-x:clip;-webkit-font-smoothing:antialiased;word-break:auto-phrase}
+button,input,textarea{font:inherit;color:inherit}
+button{cursor:pointer;border:0;background:none;padding:0}
+:focus-visible{outline:3px solid #FFC2CB;outline-offset:2px}
+a{color:inherit}
+.ic{display:block;flex:none}
+.n{font-family:var(--n);font-variant-numeric:tabular-nums}
+.mut{color:var(--mut)}
+.band{background:radial-gradient(760px 560px at 86% 10%,rgba(255,64,96,.42),transparent 62%),linear-gradient(160deg,#9C102B 0%,#6A0818 52%,#36030C 100%);color:#fff;position:relative;overflow:hidden;padding:22px 56px 118px}
+.berry{position:absolute;right:-10px;top:-70px;width:450px;height:490px;pointer-events:none;transform-origin:55% 30%;will-change:transform}
+@media (prefers-reduced-motion:no-preference){.berry{animation:bf 9s ease-in-out infinite}.sheen{animation:sh 7s cubic-bezier(.45,0,.2,1) infinite}}
+@keyframes bf{0%,100%{transform:translateY(0) rotate(-1.2deg)}50%{transform:translateY(-12px) rotate(1.2deg)}}
+@keyframes sh{0%,35%{transform:translateX(0)}75%,100%{transform:translateX(820px)}}
+nav.top{display:flex;align-items:center;gap:6px;position:relative;z-index:2;overflow-x:auto;scrollbar-width:none}
+nav.top::-webkit-scrollbar{display:none}
+.brand{display:flex;align-items:center;gap:10px;font-weight:900;font-size:21px;margin-right:18px;text-decoration:none;flex:none}
+.brand i{width:32px;height:32px;border-radius:10px;background:#fff;display:grid;place-items:center}
+.brand em{font:700 12px/20px var(--f);font-style:normal;border:1px solid rgba(255,255,255,.45);padding:0 9px;border-radius:999px}
+nav.top a.l{color:rgba(255,255,255,.8);text-decoration:none;font-size:15px;font-weight:700;padding:8px 13px;border-radius:999px;white-space:nowrap;flex:none}
+nav.top a.l:hover{color:#fff;background:rgba(255,255,255,.12)}
+nav.top a.l.on{background:#fff;color:var(--wine)}
+.who-me{margin-left:auto;display:flex;align-items:center;gap:10px;font-size:14px;flex:none;font-weight:700;background:rgba(40,0,10,.32);backdrop-filter:blur(6px);padding:4px 14px 4px 4px;border-radius:999px}
+.who-me span{width:34px;height:34px;border-radius:50%;background:rgba(255,255,255,.2);display:grid;place-items:center}
+.hd{position:relative;z-index:1;margin-top:44px;max-width:980px}
+.date{font-size:16px;font-weight:700;opacity:.92;display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.date .live{width:9px;height:9px;border-radius:50%;background:#fff;box-shadow:0 0 0 4px rgba(255,255,255,.28)}
+h1{font-weight:900;font-size:clamp(32px,4.4vw,58px);line-height:1.1;letter-spacing:-.02em;margin:8px 0 0;font-feature-settings:"palt";text-wrap:balance;word-break:auto-phrase}
+.nums{display:flex;gap:40px;margin-top:28px;flex-wrap:wrap;position:relative;z-index:1}
+.nums div{font-size:14.5px;font-weight:700;line-height:1.4}
+.nums b{display:block;font:600 clamp(34px,4.2vw,54px)/1 var(--n);letter-spacing:-.04em;margin-bottom:6px;white-space:nowrap}
+.nums b small{font:700 .4em var(--f);opacity:.75;letter-spacing:0;margin-left:3px}
+.tools{display:flex;gap:10px;flex-wrap:wrap;margin-top:26px;position:relative;z-index:1}
+.tools .btn{background:#fff;color:var(--ink);border-color:#fff}
+.tools .btn.ghost{background:rgba(255,255,255,.12);color:#fff;border-color:rgba(255,255,255,.45)}
+.body{max-width:1360px;margin:-82px auto 0;padding:0 56px 56px;position:relative;z-index:3;display:flex;flex-direction:column;gap:22px}
+.card{background:#fff;border-radius:28px;box-shadow:var(--sh)}
+.ch{display:flex;align-items:center;gap:12px;flex-wrap:wrap;padding:22px 26px 6px}
+.ch h2{margin:0;font-size:21px;font-weight:900;line-height:1.35}
+.hint{font-size:14px;color:var(--mut)}
+.cb{padding:14px 26px 24px}
+.sp{flex:1}
+.btn{display:inline-flex;align-items:center;gap:8px;height:44px;padding:0 20px;border-radius:999px;border:1.5px solid var(--line);background:#fff;font-size:14.5px;font-weight:700;white-space:nowrap;text-decoration:none}
+.btn:hover{border-color:var(--ink)}
+.btn.pri{background:var(--ink);border-color:var(--ink);color:#fff}
+.btn.red{background:var(--red);border-color:var(--red);color:#fff}
+.btn.sm{height:38px;padding:0 16px;font-size:13.5px}
+.btn:disabled{opacity:.4;cursor:default}
+.chip{display:inline-flex;align-items:center;gap:5px;height:26px;padding:0 12px;border-radius:999px;font-size:13px;font-weight:700;white-space:nowrap}
+.s0{background:var(--green-s);color:var(--green)}.s1{background:var(--blue-s);color:var(--blue)}.s2{background:var(--amber-s);color:var(--amber)}.s3{background:var(--red);color:#fff}.sg{background:var(--soft);color:var(--mut)}
+.av{width:38px;height:38px;border-radius:50%;display:inline-grid;place-items:center;font-size:15px;font-weight:700;color:#fff;flex:none}
+.g2{display:grid;grid-template-columns:minmax(0,1.55fr) minmax(0,1fr);gap:22px;align-items:start}
+.g2.e{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+.fig{position:relative;min-height:330px}.fig.tall{min-height:500px}.fig.sm{min-height:260px}
+.fig>svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+.fig text{font:500 12px var(--n);fill:var(--mut)}
+.fig .lb{font:700 12px var(--f);fill:var(--ink)}
+.fig .q{font:700 13px var(--f)}
+.fig .pt{cursor:pointer;outline:none}.fig .pt:hover circle,.fig .pt:focus circle{stroke:var(--ink);stroke-width:3}
+.legend{display:flex;gap:8px 16px;flex-wrap:wrap;font-size:13.5px;color:var(--mut);margin-top:12px}
+.legend span{display:inline-flex;align-items:center;gap:6px}
+.legend i{width:12px;height:12px;border-radius:4px;background:var(--hc)}
+.legend i.o{border-radius:50%}.legend i.ln{height:3px;width:16px;border-radius:2px}
+.legend i.ht{background:repeating-linear-gradient(45deg,#F37185 0 2px,#FCD3D9 2px 5px)}
+.todo{display:grid;grid-template-columns:auto minmax(0,1fr);gap:14px;padding:16px 0;border-top:1px solid var(--line)}
+.todo:first-child{border-top:0;padding-top:4px}
+.todo .ic2{width:46px;height:46px;border-radius:15px;display:grid;place-items:center}
+.todo b{display:block;font-weight:900;font-size:15.5px;line-height:1.45}
+.todo b a{text-decoration:none}.todo b a:hover{text-decoration:underline}
+.todo p{margin:2px 0 10px;color:var(--mut);font-size:14px}
+.todo.dn b{color:var(--mut);text-decoration:line-through}
+.crow{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:12px;align-items:center;padding:13px 0;border-top:1px solid var(--line)}
+.crow:first-of-type{border-top:0}
+.crow b{font-weight:900;display:block;line-height:1.35}
+.crow small{font-size:13px;color:var(--mut)}
+.crow .k{text-align:right;font:600 22px/1 var(--n)}.crow .k small{display:block;font:700 12px var(--f);margin-top:4px}
+.dots{display:flex;gap:4px;flex-wrap:wrap;margin-top:6px}
+.dots i{width:10px;height:10px;border-radius:50%;background:var(--hc)}
+.regs{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:14px}
+.reg{background:var(--bg);border-radius:20px;padding:16px 18px;display:flex;flex-direction:column;gap:6px}
+.reg h3{margin:0;font-size:16px;font-weight:900}
+.reg .big{font:600 32px/1 var(--n);letter-spacing:-.03em}.reg .big small{font:700 13px var(--f);color:var(--mut);margin-left:4px}
+.mt{height:8px;border-radius:4px;background:var(--soft);overflow:hidden}
+.mt i{display:block;height:100%;border-radius:4px;background:var(--hc,var(--red))}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:15px}
+th{font-size:13px;font-weight:700;color:var(--mut);text-align:left;padding:12px 14px;white-space:nowrap}
+th button{display:inline-flex;align-items:center;gap:4px;font-weight:700}
+th.on button{color:var(--ink)}
+td{padding:12px 14px;border-top:1px solid var(--line);white-space:nowrap}
+th:first-child,td:first-child{padding-left:26px}th:last-child,td:last-child{padding-right:26px}
+.r{text-align:right}th.r button{margin-left:auto}
+tr.rw{cursor:pointer}tr.rw:hover td{background:#FFFAF9}
+.nm a{font-weight:900;text-decoration:none}.nm small{display:block;color:var(--mut);font-size:13px}
+.scn{display:flex;align-items:center;gap:10px}.scn b{font:600 18px var(--n);width:28px;text-align:right}.scn .mt{width:64px}
+.flt{display:flex;gap:6px;flex-wrap:wrap}
+.flt button{height:38px;padding:0 15px;border-radius:999px;border:1.5px solid var(--line);font-size:14px;font-weight:700;white-space:nowrap}
+.flt button.on{background:var(--ink);color:#fff;border-color:var(--ink)}
+.srch{display:flex;align-items:center;gap:8px;height:44px;border:1.5px solid var(--line);border-radius:999px;padding:0 16px;color:var(--mut)}
+.srch:focus-within{border-color:var(--ink)}
+.srch input{border:0;outline:0;font-size:16px;width:170px;background:none;color:var(--ink)}
+.empty{padding:28px 26px;color:var(--mut)}
+.cmp{display:grid;grid-template-columns:112px minmax(0,1fr) 112px;gap:16px;align-items:center;padding:12px 0;border-top:1px solid var(--line)}
+.cmp:first-child{border-top:0}
+.cmp>span{font-weight:700;font-size:14.5px}
+.tr{position:relative;height:12px;border-radius:6px;background:var(--soft)}
+.tr i{position:absolute;left:0;top:0;bottom:0;border-radius:6px;background:var(--red)}
+.tr u{position:absolute;top:-6px;bottom:-6px;width:3px;margin-left:-1.5px;background:var(--ink);border-radius:2px}
+.cmp .v{text-align:right;font:600 20px/1.1 var(--n);white-space:nowrap}.cmp .v small{display:block;font:700 12.5px var(--f);margin-top:3px}
+.up{color:var(--green)}.dw{color:var(--red)}
+.sc{display:flex;align-items:baseline;gap:12px;margin-bottom:8px}.sc b{font:600 80px/1 var(--n);letter-spacing:-.05em}
+.comp{display:grid;grid-template-columns:96px minmax(0,1fr) 56px;gap:12px;align-items:center;padding:7px 0;font-size:14px}
+.comp em{font:600 14px var(--n);font-style:normal;text-align:right;white-space:nowrap}
+h4{margin:20px 0 10px;font-size:14.5px;font-weight:900}
+.tags{display:flex;gap:8px;flex-wrap:wrap}
+.kv{display:grid;grid-template-columns:max-content minmax(0,1fr);gap:10px 22px;font-size:15px;margin:0}
+.kv dt{color:var(--mut)}.kv dd{margin:0;font-weight:700}
+.lg{display:grid;grid-template-columns:54px minmax(0,1fr);gap:10px;padding:12px 0;border-top:1px solid var(--line);font-size:14.5px}
+.lg time{font:600 14px var(--n);color:var(--mut)}.lg b{font-weight:900;margin-right:6px}
+.lg.new{animation:fl 2s ease-out}@keyframes fl{from{background:var(--soft)}to{background:transparent}}
+textarea{width:100%;min-height:84px;font-size:16px;line-height:1.6;background:#fff;border:1.5px solid var(--line);border-radius:16px;padding:12px 16px;resize:vertical}
+textarea:focus{border-color:var(--ink);outline:0}
+.row{display:flex;gap:10px;justify-content:flex-end;flex-wrap:wrap;margin:10px 0 6px}
+.mods{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:10px}
+.mod{border-radius:18px;padding:14px;background:var(--bg);min-height:124px;display:flex;flex-direction:column;gap:6px}
+.mod em{font:600 13px var(--n);font-style:normal;color:var(--mut)}
+.mod b{font-weight:900;font-size:14.5px;line-height:1.45}
+.mod.dn{background:var(--green-s)}.mod.dn em{color:var(--green)}
+.mod.now{background:var(--soft);box-shadow:inset 0 0 0 2px var(--red)}.mod.now em{color:var(--red)}
+.note{font-size:14px;color:var(--mut);line-height:1.8;margin:14px 0 0}
+.stat{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+.stat div{background:var(--bg);border-radius:18px;padding:14px 16px;font-size:13.5px;font-weight:700}
+.stat b{display:block;font:600 32px/1.1 var(--n)}
+.sop{display:grid;grid-template-columns:48px minmax(0,1fr) 150px 220px;gap:16px;align-items:center;padding:16px 0;border-top:1px solid var(--line)}
+.sop:first-child{border-top:0}
+.sop .id{width:48px;height:48px;border-radius:16px;background:var(--soft);color:var(--red);display:grid;place-items:center;font:700 15px var(--n)}
+.sop b{display:block;font-weight:900;font-size:16px;line-height:1.4}
+.sop small{font-size:13.5px;color:var(--mut)}
+.sop .ad{font-size:13px;color:var(--mut)}.sop .ad strong{font:600 18px var(--n);color:var(--ink);margin-right:4px}
+.sop .bt{justify-self:end}
+.hm th{text-align:center;padding:10px 6px}
+.hm td{text-align:center;padding:9px 6px}
+.hm td.nm{text-align:left}
+.c{display:inline-block;width:20px;height:20px;border-radius:50%;vertical-align:middle}
+.c2{background:var(--red)}.c1{background:var(--amber-s);box-shadow:inset 0 0 0 2.5px #E39A2D}.c0{width:8px;height:8px;background:#E7D3D5}
+.mix{display:flex;height:46px;border-radius:14px;overflow:hidden;gap:3px;margin:4px 0 14px}
+.mix i{background:var(--hc)}
+.mrow{display:grid;grid-template-columns:14px minmax(0,1fr) auto 64px;gap:12px;align-items:center;padding:10px 0;border-top:1px solid var(--line);font-size:14.5px}
+.mrow i{width:12px;height:12px;border-radius:4px;background:var(--hc)}
+.mrow em{font:600 15px var(--n);font-style:normal;text-align:right;white-space:nowrap}
+.pr{display:grid;grid-template-columns:150px minmax(0,1fr) 64px;gap:12px;align-items:center;padding:5px 0;font-size:14px}
+.pr .tr{height:18px}.pr .tr i{background:#F4A3B0}.pr .tr i.ct{background:var(--red)}
+.pr em{font:600 14px var(--n);font-style:normal;text-align:right}
+.kan{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(196px,1fr);gap:14px;overflow-x:auto;scroll-snap-type:x mandatory;padding-bottom:8px}
+.col{background:#fff;border-radius:24px;box-shadow:var(--sh);padding:16px;scroll-snap-align:start;display:flex;flex-direction:column;gap:12px;min-height:380px}
+.col h3{margin:0 4px;font-size:16px;font-weight:900;display:flex;justify-content:space-between;align-items:center}
+.col h3 span{font:600 15px var(--n);color:var(--mut)}
+.pc{background:var(--bg);border-radius:18px;padding:14px 16px;display:flex;flex-direction:column;gap:6px;font-size:13.5px}
+.pc b{font-weight:900;font-size:16px;line-height:1.35}
+.pc .m{color:var(--mut)}
+.pc.live{background:var(--green-s)}
+.pc .btn{align-self:flex-start;margin-top:4px;max-width:100%;white-space:normal;height:auto;min-height:40px;padding:8px 14px;line-height:1.3;gap:4px}
+.toast{position:fixed;bottom:26px;left:50%;transform:translate(-50%,12px);background:var(--ink);color:#fff;padding:14px 22px;border-radius:999px;font-size:15px;font-weight:700;z-index:50;opacity:0;transition:.25s;pointer-events:none;display:flex;gap:10px;align-items:center;max-width:calc(100vw - 32px)}
+.toast.show{opacity:1;transform:translate(-50%,0)}
+.modal{position:fixed;inset:0;background:rgba(43,10,16,.5);display:grid;place-items:center;z-index:40;padding:16px}
+.box{background:#fff;border-radius:28px;max-width:760px;width:100%;display:flex;flex-direction:column;max-height:86vh;overflow:hidden}
+.box pre{margin:0 26px;padding:16px 18px;background:var(--bg);border-radius:16px;font:500 13.5px/1.8 var(--f);white-space:pre-wrap;overflow:auto;flex:1}
+.box .in{padding:0 26px}
+.foot{text-align:center;font-size:13px;color:var(--mut);padding:0 16px 32px}
+@media (max-width:1180px){.g2,.g2.e{grid-template-columns:1fr}.regs{grid-template-columns:repeat(3,minmax(0,1fr))}.mods{grid-template-columns:repeat(3,minmax(0,1fr))}.sop{grid-template-columns:48px minmax(0,1fr) 150px}.sop .bt{grid-column:2/-1;justify-self:start}}
+@media (max-width:960px){.berry{width:300px;height:330px;right:-60px;top:-10px}.who-me{display:none}}
+@media (max-width:720px){
+ .band{padding:14px 16px 104px}.body{padding:0 16px 48px;margin-top:-78px}
+ .berry{width:210px;height:230px;right:-70px;top:44px;opacity:.55}
+ .hd{margin-top:28px}.nums{gap:18px 26px}
+ .ch{padding:18px 18px 4px}.cb{padding:12px 18px 20px}
+ th:first-child,td:first-child{padding-left:18px}th:last-child,td:last-child{padding-right:18px}
+ .regs,.mods,.stat{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .cmp{grid-template-columns:84px minmax(0,1fr) 92px;gap:10px}
+ .sop{grid-template-columns:40px minmax(0,1fr)}.sop .id{width:40px;height:40px}.sop .ad,.sop .bt{grid-column:2}
+ .pr{grid-template-columns:76px minmax(0,1fr) 56px}
+ .kan{grid-auto-columns:82%}
+ .sc b{font-size:64px}.srch input{width:120px}
+}
+</style>
+</head>
+<body>
+<header class="band">
+ <svg class="berry" viewBox="0 0 520 560" aria-hidden="true"><defs>
+  <radialGradient id="bBody" cx="34%" cy="30%" r="80%"><stop offset="0" stop-color="#FF7286"/><stop offset=".24" stop-color="#EC2441"/><stop offset=".58" stop-color="#A80F27"/><stop offset="1" stop-color="#4E0410"/></radialGradient>
+  <linearGradient id="bShade" x1="0" x2="1" y1="0" y2="1"><stop offset=".42" stop-color="#2E0007" stop-opacity="0"/><stop offset="1" stop-color="#2E0007" stop-opacity=".6"/></linearGradient>
+  <radialGradient id="bSeed" cx="35%" cy="28%" r="78%"><stop offset="0" stop-color="#FBE7B0"/><stop offset=".5" stop-color="#C9963F"/><stop offset="1" stop-color="#6A400C"/></radialGradient>
+  <linearGradient id="bLeaf" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#6CC488"/><stop offset=".55" stop-color="#2C7C49"/><stop offset="1" stop-color="#123F23"/></linearGradient>
+  <linearGradient id="bLeafB" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#2F7447"/><stop offset="1" stop-color="#0E321C"/></linearGradient>
+  <linearGradient id="bStem" x1="0" x2="1"><stop offset="0" stop-color="#4FA86C"/><stop offset="1" stop-color="#174D2B"/></linearGradient>
+  <linearGradient id="bSheen" x1="0" x2="1"><stop offset="0" stop-color="#fff" stop-opacity="0"/><stop offset=".5" stop-color="#fff" stop-opacity=".26"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient>
+  <filter id="bBlur" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="8"/></filter>
+  <filter id="bSoft" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="26"/></filter>
+  <path id="bShape" d="M268 162C360 154 448 206 444 306C440 402 352 494 270 540C188 494 96 404 92 306C88 206 176 168 268 162Z"/>
+  <clipPath id="bClip"><use href="#bShape"/></clipPath></defs>
+ <ellipse cx="290" cy="380" rx="178" ry="196" fill="#1E0005" opacity=".5" filter="url(#bSoft)"/>
+ <g id="leavesB"></g>
+ <use href="#bShape" fill="url(#bBody)"/>
+ <use href="#bShape" fill="url(#bShade)"/>
+ <g clip-path="url(#bClip)">
+  <g id="seeds"></g>
+  <ellipse cx="186" cy="262" rx="44" ry="96" transform="rotate(26 186 262)" fill="#fff" opacity=".3" filter="url(#bBlur)"/>
+  <path d="M160 236c14-34 46-56 86-62" stroke="#fff" stroke-opacity=".8" stroke-width="6" stroke-linecap="round" fill="none"/>
+  <circle cx="150" cy="268" r="4.5" fill="#fff" opacity=".85"/>
+  <path d="M410 300c-6 80-60 160-130 220" stroke="#FF8FA0" stroke-opacity=".28" stroke-width="10" stroke-linecap="round" fill="none"/>
+  <g transform="rotate(20 268 350)"><rect class="sheen" x="-240" y="60" width="130" height="600" fill="url(#bSheen)"/></g>
+ </g>
+ <path d="M270 168c-4-48 8-96 38-132" stroke="url(#bStem)" stroke-width="13" fill="none" stroke-linecap="round"/>
+ <path d="M266 150c-1-34 8-70 30-100" stroke="#A7E0B8" stroke-opacity=".5" stroke-width="2.5" fill="none" stroke-linecap="round"/>
+ <g id="leaves"></g>
+ </svg>
+ <nav class="top" id="nav" aria-label="メニュー"></nav>
+ <div class="hd"><div class="date" id="date"></div><h1 id="vt"></h1></div>
+ <div class="nums" id="nums"></div>
+ <div class="tools" id="tools"></div>
+</header>
+<main class="body" id="view"></main>
+<div class="foot">BerryOps 本部コンソール 構想デモ（2030年2月の想定） ・ 美作農園以外の農園名・人物・数値はすべて架空 ・ 料金体系と助成金の額は仮置きです</div>
+<div class="toast" id="toast" role="status"></div>
+<div id="modal"></div>
+<script>
+{
+const IC={check:'<path d="M5 12.5l4.5 4.5L19 7"/>',alert:'<path d="M12 3.5 2.5 20h19z"/><path d="M12 10v4.5M12 17.2v.1"/>',
+ arrow:'<path d="M5 12h14M13 6l6 6-6 6"/>',back:'<path d="M19 12H5M11 6l-6 6 6 6"/>',
+ copy:'<rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V5a1 1 0 0 0-1-1H5a1 1 0 0 0-1 1v10a1 1 0 0 0 1 1h3"/>',
+ send:'<path d="M21 3 10 14M21 3l-7 18-4-7-7-4z"/>',doc:'<path d="M6 3h8l4 4v14H6z"/><path d="M14 3v4h4M9 12h6M9 16h6"/>',
+ sensor:'<path d="M12 21v-9"/><circle cx="12" cy="9" r="2.6"/><path d="M7.6 4.6a6.2 6.2 0 0 0 0 8.8M16.4 4.6a6.2 6.2 0 0 1 0 8.8"/>',
+ user:'<circle cx="12" cy="8" r="4"/><path d="M4 21c1-4 4-6 8-6s7 2 8 6"/>',leaf:'<path d="M5 19C5 10 11 5 20 5c0 9-5 15-14 15"/><path d="M5 19l8-8"/>',
+ yen:'<path d="M6 4l6 8 6-8M12 12v8M8 13h8M8 16.5h8"/>',search:'<circle cx="11" cy="11" r="6.5"/><path d="m16 16 4.5 4.5"/>',
+ ext:'<path d="M14 4h6v6M20 4l-9 9M18 14v6H4V6h6"/>',sort:'<path d="M8 10l4-4 4 4M8 14l4 4 4-4"/>',fwd:'<path d="m9 6 6 6-6 6"/>',prv:'<path d="m15 6-6 6 6 6"/>'};
+const I=(n,s=18,w=2)=>`<svg class="ic" width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${IC[n]}</svg>`;
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const f1=v=>v.toFixed(1),cm=v=>Math.round(v).toLocaleString('ja-JP'),yen=v=>'¥'+cm(v);
+let rs=11;const rnd=()=>(rs=rs*16807%2147483647)/2147483647;
+
+// name, short, pref, city, area(a), staff, 60s, yield t/10a, top-grade %, kg per labour hour, labour cost %, SOP %, training %, sensor %, consultant, joined, plan filing, ¥/kg
+const RAW=[
+['美作農園','美作','岡山','美作市',50,8,3,5.6,80.1,10.4,29.8,96,100,100,0,'2027/01','完了',1420],
+['蒜山こもれび農園','蒜山','岡山','真庭市',38,7,2,5.1,78.0,9.6,31.0,90,100,98,0,'2027/06','完了',1380],
+['吉備あかね苺園','吉備','岡山','総社市',30,6,3,4.4,71.2,8.1,34.6,72,67,95,0,'2028/04','受講中',1290],
+['但馬ゆきあかり農園','但馬','兵庫','豊岡市',26,5,3,3.9,66.0,7.0,38.2,55,33,82,1,'2028/10','受講中',1210],
+['淡路しおかぜファーム','淡路','兵庫','淡路市',44,8,2,5.4,79.0,10.1,30.2,94,100,100,1,'2027/09','完了',1450],
+['安芸ひなた苺舎','安芸','広島','東広島市',34,6,3,4.7,73.4,8.9,32.8,81,67,97,1,'2028/02','受講中',1330],
+['大山そよかぜベリー','大山','鳥取','伯耆町',28,5,4,3.6,64.8,6.6,39.5,48,33,70,2,'2029/01','準備中',1180],
+['讃岐みのり苺園','讃岐','香川','三豊市',32,6,2,4.9,75.6,9.2,31.9,88,100,99,2,'2027/11','完了',1360],
+['道後はるいろ農園','道後','愛媛','松山市',24,4,1,4.5,72.8,8.7,33.1,79,67,96,2,'2028/06','受講中',1310],
+['大和あまおと苺園','大和','奈良','天理市',36,7,3,5.0,78.8,9.4,30.8,91,100,100,3,'2027/08','完了',1520],
+['紀州ひだまり農園','紀州','和歌山','紀の川市',29,6,4,4.1,68.9,7.4,36.4,62,33,88,3,'2028/09','受講中',1250],
+['遠州なぎさベリー','遠州','静岡','浜松市',40,8,3,5.2,76.4,9.5,31.4,86,100,98,3,'2027/12','完了',1400],
+['那須しらかば苺園','那須','栃木','那須町',46,9,3,5.5,77.9,9.9,30.5,89,100,99,0,'2028/01','完了',1390],
+['糸島つきあかり農園','糸島','福岡','糸島市',38,7,2,5.3,79.6,10.0,29.9,93,100,100,1,'2027/10','完了',1480],
+['唐津いそなぎ農園','唐津','佐賀','唐津市',27,5,3,4.0,67.5,7.2,37.0,58,0,85,2,'2029/04','未着手',1230],
+['阿蘇ほしぞら農園','阿蘇','熊本','阿蘇市',31,6,4,3.4,63.1,6.3,40.8,41,0,64,3,'2029/07','未着手',1160],
+['安曇野せせらぎ苺園','安曇野','長野','安曇野市',33,6,2,4.8,74.9,9.0,32.2,83,67,97,0,'2028/05','受講中',1410],
+['南房総はなさき農園','房総','千葉','南房総市',35,7,3,4.6,72.0,8.4,33.7,76,67,94,1,'2028/07','受講中',1340]];
+const REG={岡山:'中国',広島:'中国',鳥取:'中国',香川:'四国',愛媛:'四国',兵庫:'近畿',奈良:'近畿',和歌山:'近畿',静岡:'中部',長野:'中部',栃木:'関東',千葉:'関東',福岡:'九州',佐賀:'九州',熊本:'九州'};
+const CONS=[['小林 真理','チーフ','#E1243B',9],['森田 航','','#3466C2',7],['石井 葵','','#1F9A5C',6],['藤原 翔太','','#8A55C9',5]];
+const ST=[['優良','s0','#17774A'],['安定','s1','#2C5BB8'],['注意','s2','#C98200'],['要支援','s3','#E1243B']];
+const FEE=80000,ROY=.03,TRF=50000;
+const nz=(v,a,b)=>Math.max(0,Math.min(1,(v-a)/(b-a)));
+const F=RAW.map((r,i)=>{const f={i,name:r[0],short:r[1],pref:r[2],city:r[3],area:r[4],staff:r[5],s60:r[6],yld:r[7],q:r[8],lp:r[9],lc:r[10],sop:r[11],tr:r[12],sen:r[13],cons:r[14],join:r[15],plan:r[16],price:r[17]};
+ f.reg=REG[f.pref];f.ship=f.area*f.yld/10;f.sales=f.area*f.yld*f.price/100;
+ f.parts=[['秀品率',30,nz(f.q,60,82)],['人時生産性',25,nz(f.lp,6,11)],['反収',20,nz(f.yld,3.2,5.8)],['SOP導入',15,f.sop/100],['センサー',10,nz(f.sen,60,100)]];
+ f.score=Math.round(f.parts.reduce((a,p)=>a+p[1]*p[2],0));f.st=f.score>=80?0:f.score>=60?1:f.score>=35?2:3;
+ f.cert=f.q>=75&&f.sop>=85;f.r=.93+f.score/100*.14;return f});
+const N=F.length,sum=(k,a=F)=>a.reduce((s,f)=>s+(typeof k==='function'?k(f):f[k]),0),AVG={};
+['q','lp','yld','lc','sop','sen','price','score'].forEach(k=>AVG[k]=sum(k)/N);
+const TOT={area:sum('area'),staff:sum('staff'),s60:sum('s60'),sales:sum('sales'),ship:sum('ship'),plan:sum(f=>f.ship/f.r)};
+
+// season shipments (t): Nov..May. Feb is 45% through on 2/14
+const MON=['11月','12月','1月','2月','3月','4月','5月'],SH=[.04,.13,.17,.19,.21,.17,.09],NOISE=[.02,.05,.03,.04];
+const SHIP=MON.map((m,i)=>{const plan=TOT.plan*SH[i],fc=TOT.ship*SH[i];return i<3?{m,plan,a:fc*(1+NOISE[i]),fc:fc*(1+NOISE[i])}:i===3?{m,plan,a:fc*.45*(1+NOISE[3]),fc}:{m,plan,fc}});
+const toDate={a:sum(s=>s.a||0,SHIP),p:SHIP.slice(0,3).reduce((a,s)=>a+s.plan,0)+SHIP[3].plan*.45};
+const RATIO=Math.round(toDate.a/toDate.p*100),SEASON=sum(s=>s.fc,SHIP);
+
+// HQ revenue, last 12 months (万円)
+const CAL={11:.04,12:.13,1:.17,2:.19,3:.21,4:.17,5:.09},TRN=[18,31,28,36,25,33,29,48,41,52,39,44];
+const REV=Array.from({length:12},(_,k)=>{const y=k<10?2029:2030,m=(k+2)%12+1,act=F.filter(f=>{const[jy,jm]=f.join.split('/').map(Number);return jy*12+jm<=y*12+m});
+ return{lab:m+'月',y,fee:act.length*FEE/1e4,roy:sum(f=>f.sales*(y===2029&&m<6?.94:1),act)*(CAL[m]||0)*ROY,trn:TRN[k],est:k===11}});
+const REV12=sum(r=>r.fee+r.roy+r.trn,REV),FEESH=Math.round(sum(r=>r.fee,REV)/REV12*100);
+
+// SOPs and adoption (2 adopted, 1 delivered, 0 not yet)
+const SOPS=[['S1','新人はベテランと3週間ペアで組む',0,'習熟が約2倍速い','人'],['S2','土壌水分は28〜32%で管理する',0,'秀品率 +2.1pt','栽培'],['S3','摘葉は朝9時までに終える',0,'秀品率 +3.2pt','栽培'],['S4','60代は90分ごとに作業を交代',1,'作業ミス −38%','人'],
+ ['S5','定植前にECを測って施肥を決める',4,'反収 +0.3t','栽培'],['S6','収穫はハウス内20℃以下の時間に',13,'日持ち +1.5日','品質'],['S7','防除は風速3m/s以下の夕方に',11,'薬剤使用 −12%','栽培'],['S8','等級判定を写真で二重確認',9,'クレーム −45%','品質',1]].map(s=>({id:s[0],t:s[1],o:s[2],eff:s[3],k:s[4],beta:!!s[5]}));
+const ORDER=['S1','S2','S5','S4','S6','S7','S3'];
+const A=F.map(f=>{const k=Math.round(f.sop/100*7),row={};SOPS.forEach(s=>row[s.id]=(ORDER.indexOf(s.id)<k&&!s.beta)||s.o===f.i||(s.id==='S8'&&f.i===0)?2:0);return row});
+const adopted=id=>F.filter(f=>A[f.i][id]===2).length,pending=id=>F.filter(f=>A[f.i][id]===0).length;
+function deliver(id){F.forEach(f=>{if(A[f.i][id]===0)A[f.i][id]=1})}
+
+// people
+const PSTEP=['未着手','準備中','提出済み','受講中','完了'];
+const MODS=[['データで畑を見る','10月'],['標準作業と教え方','11月'],['センサーと環境制御','12月'],['シフトと労務','1月'],['品質と等級判定','2月'],['経営数値と改善計画','3月']];
+// pipeline
+const STAGES=['問い合わせ','農園診断','提案','契約','導入','稼働'];
+const P=[['西条あさひ農園','愛媛',30,0,'資料請求 2/10',2],['日田すずかぜ苺園','大分',26,1,'診断訪問 2/20',2],['西尾みなも農園','愛知',38,1,'土壌サンプルを分析中',3],['丹波もみじ農園','兵庫',42,2,'提案書を送付済み',1],
+ ['出雲やくも苺舎','島根',28,2,'代表と面談 2/27',0],['伊賀いずみ農園','三重',35,3,'契約書を確認中',3],['甲府さくら苺園','山梨',24,4,'センサー設置 3/4',0]].map((p,i)=>({id:i,name:p[0],pref:p[1],area:p[2],st:p[3],next:p[4],cons:p[5]}));
+
+// invoices for January, visit logs, alerts
+const INV=F.map(f=>[2,6,10,14,15].includes(f.i)?0:1);
+const inv=f=>({fee:FEE,roy:f.sales*1e4*CAL[1]*ROY,trn:f.plan==='受講中'?TRF:0});
+const invT=f=>{const v=inv(f);return v.fee+v.roy+v.trn};
+const issues=f=>{const a=[];if(f.sen<80)a.push([`センサー稼働 ${f.sen}%`,'s3']);if(f.plan==='未着手')a.push(['計画届が未着手','s3']);
+ if(f.q<AVG.q-4)a.push([`秀品率が平均より${f1(AVG.q-f.q)}pt低い`,'s2']);if(f.lc>AVG.lc+3)a.push([`人件費率が平均より${f1(f.lc-AVG.lc)}pt高い`,'s2']);if(f.s60/f.staff>=.5)a.push([`60代が${f.s60}/${f.staff}名`,'s2']);return a};
+const LOG=F.map(f=>{const c=CONS[f.cons][0].split(' ')[0],is=issues(f);return f.i===0?[{d:'2/09',w:c,t:'摘葉を朝9時までに変えて3週間。秀品率が+3.2pt。全農園への展開を本部で提案する。'},{d:'1/26',w:c,t:'オンライン面談。1月の数値を共有し、収穫ピークの人員配置を確認。'}]:
+ [{d:'2/0'+(2+f.i%7),w:c,t:is.length?`定例訪問。${is[0][0]}について原因を確認し、来月までの対策を合意。`:'定例訪問。収穫ピークに向けたシフトと出荷先を確認。'},{d:'1/'+(12+f.i%15),w:c,t:'オンライン面談。月次の数値を共有し、来月の重点を決めた。'}]});
+const rankQ=[...F].sort((a,b)=>b.q-a.q).findIndex(f=>f.i===6)+1;
+const S={view:'overview',fi:0,sort:{k:'score',d:-1},fst:'all',q:'',alerts:[
+ {id:1,fi:15,lv:3,ic:'sensor',t:'阿蘇ほしぞら農園：センサー稼働率64%',d:'欠損が続き、施肥と水やりの判断ができていません',b:'藤原に訪問を依頼',m:'藤原さんに阿蘇ほしぞら農園への訪問を依頼しました'},
+ {id:2,fi:6,lv:3,ic:'yen',t:'大山そよかぜベリー：人件費率39.5%',d:`平均より${f1(F[6].lc-AVG.lc)}pt高く、秀品率も${N}農園中${rankQ}位です`,b:'改善プランを作る',m:'改善プランの下書きを作り、石井さんに共有しました'},
+ {id:3,fi:14,lv:2,ic:'doc',t:'唐津いそなぎ農園：計画届が未着手',d:'研修を始める1か月前までに提出が必要です',b:'計画届を準備する',m:'計画届の準備を始めました（人材・研修に反映）',fx:()=>{F[14].plan='準備中'}},
+ {id:4,fi:3,lv:2,ic:'user',t:'但馬ゆきあかり農園：5名中3名が60代',d:'収穫の熟練者が引退すると技能が途切れます',b:'育成ペアを提案',m:'育成ペアの案を但馬ゆきあかり農園に送りました'},
+ {id:5,fi:0,lv:1,ic:'leaf',t:'美作農園の「摘葉は朝9時まで」で秀品率 +3.2pt',d:`まだ導入していない${pending('S3')}農園へ配信できます`,b:'ノウハウを配信',m:'S3 を未導入の農園へ配信しました',fx:()=>deliver('S3')}]};
+
+const nm=(v,u,l)=>`<div><b>${v}<small>${u}</small></b>${l}</div>`;
+const jn=f=>{const[y,m]=f.join.split('/');return `${y}年${+m}月`};
+const chip=f=>`<span class="chip ${ST[f.st][1]}">${ST[f.st][0]}</span>`;
+const cnt=s=>F.filter(f=>f.st===s).length;
+const TODAY=new Date(2030,1,14),DL=`${TODAY.getFullYear()}年${TODAY.getMonth()+1}月${TODAY.getDate()}日（${'日月火水木金土'[TODAY.getDay()]}）10:24`;
+const dline=x=>`<span class="live"></span>${DL} ・ ${x}`;
+const V={
+ overview:{t:()=>`${N}農園、今季の出荷は計画比${RATIO}%`,d:()=>dline('全加盟農園'),n:()=>nm(N,'農園','加盟')+nm(f1(TOT.area/100),'ha','栽培面積')+nm(Math.round(SEASON),'t','今季の出荷見込み')+nm(f1(AVG.q),'%','平均秀品率')+nm(cm(REV12),'万円','本部収益（直近12か月）')},
+ farms:{t:()=>`${cnt(2)+cnt(3)}農園に支援が必要、${cnt(0)}農園は模範に`,d:()=>dline('健康スコアは秀品率・人時生産性・反収・SOP導入・センサー稼働から算出'),n:()=>ST.map((s,i)=>nm(cnt(i),'農園',s[0])).join('')+nm(Math.round(AVG.score),'点','平均スコア')},
+ farm:{t:()=>F[S.fi].name,d:()=>dline(`${F[S.fi].pref}県${F[S.fi].city} ・ 加盟 ${jn(F[S.fi])} ・ 担当 ${CONS[F[S.fi].cons][0]}`),n:()=>{const f=F[S.fi];return nm(f.score,'点','健康スコア')+nm(f1(f.q),'%','秀品率')+nm(f1(f.lp),'kg/時','人時生産性')+nm(cm(f.sales),'万円','今季の売上見込み')}},
+ sop:{t:()=>`「摘葉は朝9時まで」、導入はまだ${adopted('S3')}/${N}農園`,d:()=>dline('加盟農園で効いたやり方を標準作業にして全体へ'),n:()=>{const tot=SOPS.filter(s=>!s.beta).reduce((a,s)=>a+adopted(s.id),0);return nm(SOPS.length,'本','標準作業')+nm(Math.round(tot/(N*SOPS.filter(s=>!s.beta).length)*100),'%','平均導入率')+nm(SOPS.filter(s=>!s.beta).reduce((a,s)=>a+pending(s.id),0),'件','未配信')+nm('+3.2','pt','S3 導入後の秀品率')}},
+ people:{t:()=>`60代が半数以上の農園が${F.filter(f=>f.s60/f.staff>=.5).length}つ。技能の引き継ぎを急ぐ`,d:()=>dline('6か月のリスキリング研修と計画届をまとめて管理'),n:()=>nm(TOT.staff,'名','スタッフ')+nm(Math.round(TOT.s60/TOT.staff*100),'%','60代の割合')+nm(Math.round(sum(f=>f.staff*f.tr/100)/TOT.staff*100),'%','研修修了')+nm(F.filter(f=>f.plan==='完了').length+'/'+N,'','計画届 完了')},
+ sales:{t:()=>{const c=F.filter(f=>f.cert),o=F.filter(f=>!f.cert);return `認定${c.length}農園の単価は、ほかより¥${Math.round(sum('price',c)/c.length-sum('price',o)/o.length)}/kg高い`},d:()=>dline('BerryOps 認定：秀品率75%以上かつSOP導入85%以上'),n:()=>nm(f1(TOT.sales/1e4),'億円','今季の売上見込み')+nm(yen(sum(f=>f.price*f.ship)/TOT.ship),'/kg','平均単価')+nm(F.filter(f=>f.cert).length,'農園','BerryOps 認定')+nm(9,'%','EC の割合')},
+ finance:{t:()=>`本部収益は年${cm(REV12)}万円、${FEESH}%が毎月の利用料`,d:()=>dline('料金：月額 ¥80,000 ＋ 売上の3%（仮）'),n:()=>nm(cm(REV12),'万円','直近12か月')+nm(cm(sum(invT)/1e4),'万円','1月分の請求')+nm(INV.filter(x=>!x).length,'件','未発行')+nm(0,'件','解約')},
+ pipeline:{t:()=>`加盟検討${P.filter(p=>p.st<5).length}件、次の定植（9月）までに${P.filter(p=>p.st===3||p.st===4).length}農園の稼働をめざす`,d:()=>dline('問い合わせから稼働まで平均4.2か月'),n:()=>nm(P.filter(p=>p.st<5).length,'件','検討中')+nm(sum('area',P),'a','見込み面積')+nm(P.filter(p=>p.st>=3).length,'件','契約以降')+nm(cm(sum(p=>FEE*12/1e4+p.area*4.6*1350/100*ROY,P)),'万円/年','加盟後の本部収益')}};
+const DEMO=/githack|github\.io/.test(location.hostname)?'berryops-demo.html':'https://claude.ai/artifact/4AABDQ73AwWBKNvfSHVpEL';
+const NAV=[['overview','全体'],['farms','農園'],['sop','ノウハウ配信'],['people','人材・研修'],['sales','出荷・販売'],['finance','収支・契約'],['pipeline','加盟の進捗']];
+const TOOLS={
+ overview:()=>`<button class="btn" data-act="report">${I('doc',17)}週次レポートを作る</button><a class="btn ghost" href="#farms">農園の一覧へ${I('arrow',17)}</a>`,
+ farms:()=>`<button class="btn" data-act="csv">${I('copy',17)}一覧をコピー用に表示</button>`,
+ farm:()=>`<a class="btn ghost" href="#farms">${I('back',17)}一覧</a><button class="btn ghost" data-act="step" data-d="-1" aria-label="前の農園">${I('prv',17)}</button><button class="btn ghost" data-act="step" data-d="1" aria-label="次の農園">${I('fwd',17)}</button><button class="btn" data-act="msg">${I('send',17)}メッセージを送る</button>${S.fi===0?`<a class="btn ghost" href="${DEMO}" target="_blank" rel="noopener">現場の BerryOps を開く${I('ext',16)}</a>`:''}`,
+ finance:()=>`<button class="btn" data-act="invall" ${INV.some(x=>!x)?'':'disabled'}>${I('send',17)}未発行の${INV.filter(x=>!x).length}件をまとめて発行</button>`};
+
+function band(){const on=S.view==='farm'?'farms':S.view;
+ document.getElementById('nav').innerHTML=`<a class="brand" href="#overview"><i><svg width="18" height="18" viewBox="0 0 24 24"><path d="M12 7.5c4.2 0 7 2.6 7 6.4C19 18 15.4 22 12 22s-7-4-7-8.1c0-3.8 2.8-6.4 7-6.4z" fill="#E1243B"/><path d="M7.5 4.5 12 7.5l4.5-3" stroke="#2F8F4E" stroke-width="2.4" fill="none" stroke-linecap="round"/></svg></i>BerryOps<em>本部</em></a>`+
+ NAV.map(([k,l])=>`<a class="l ${on===k?'on':''}" href="#${k}" ${on===k?'aria-current="page"':''}>${l}</a>`).join('')+`<div class="who-me"><span>小</span>小林 真理（チーフコンサルタント）</div>`;
+ const v=V[S.view],tl=document.getElementById('tools');document.getElementById('date').innerHTML=v.d();document.getElementById('vt').textContent=v.t();document.getElementById('nums').innerHTML=v.n();
+ tl.innerHTML=TOOLS[S.view]?TOOLS[S.view]():'';tl.style.display=TOOLS[S.view]?'':'none'}
+
+const R={};
+R.overview=()=>{const open=S.alerts.filter(a=>!a.done).length,LVC=[0,['var(--blue-s)','var(--blue)'],['var(--amber-s)','var(--amber)'],['var(--red)','#fff']];
+ return `<div class="g2"><section class="card"><div class="ch"><h2>品質 × 生産性マップ</h2><span class="hint">点を押すと、その農園の詳細へ</span></div><div class="cb">
+  <div class="fig tall" data-fig="quad" role="img" aria-label="${N}農園の秀品率と人時生産性の散布図"></div>
+  <div class="legend">${ST.map(s=>`<span><i class="o" style="--hc:${s[2]}"></i>${s[0]}</span>`).join('')}<span>円の大きさ＝栽培面積</span><span>破線＝${N}農園の平均（秀品率 ${f1(AVG.q)}% ・ ${f1(AVG.lp)}kg/時）</span></div></div></section>
+ <section class="card"><div class="ch"><h2>要対応</h2><span class="chip ${open?'s3':'s0'}">${open?open+'件':'すべて対応済み'}</span></div><div class="cb">
+  ${S.alerts.map(a=>`<div class="todo ${a.done?'dn':''}"><div class="ic2" style="background:${a.done?'var(--green-s)':LVC[a.lv][0]};color:${a.done?'var(--green)':LVC[a.lv][1]}">${I(a.done?'check':a.ic,22,2.2)}</div><div><b><a href="#farm-${a.fi}">${a.t}</a></b><p>${a.d}</p>${a.done?`<span class="chip s0">${I('check',13,2.6)}対応済み ・ 10:24</span>`:`<button class="btn sm pri" data-act="alert" data-id="${a.id}">${a.b}</button>`}</div></div>`).join('')}</div></section></div>
+ <div class="g2"><section class="card"><div class="ch"><h2>今季の出荷（全農園）</h2><span class="hint">単位 t ・ 2/14 時点</span></div><div class="cb"><div class="fig" data-fig="ship" role="img" aria-label="月別の出荷量と計画"></div>
+  <div class="legend"><span><i style="--hc:var(--red)"></i>実績</span><span><i class="ht"></i>見込み</span><span><i class="ln" style="--hc:var(--ink)"></i>計画</span></div></div></section>
+ <section class="card"><div class="ch"><h2>コンサルタント</h2><span class="hint">今月の訪問</span></div><div class="cb">${CONS.map((c,ci)=>{const fs=F.filter(f=>f.cons===ci);return `<div class="crow"><span class="av" style="background:${c[2]}">${c[0][0]}</span><div><b>${c[0]}${c[1]?` <span class="chip sg" style="height:22px;font-size:12px">${c[1]}</span>`:''}</b><small>${fs.length}農園 ・ 平均 ${Math.round(sum('score',fs)/fs.length)}点</small><div class="dots">${fs.map(f=>`<i style="--hc:${ST[f.st][2]}" title="${f.name}"></i>`).join('')}</div></div><div class="k">${c[3]}<small>回</small></div></div>`}).join('')}</div></section></div>
+ <section class="card"><div class="ch"><h2>地域別</h2><span class="hint">点は農園ごとの状態</span></div><div class="cb"><div class="regs">${['中国','四国','近畿','中部','関東','九州'].map(r=>{const fs=F.filter(f=>f.reg===r),sc=Math.round(sum('score',fs)/fs.length);
+  return `<div class="reg"><h3>${r}</h3><div class="big">${fs.length}<small>農園 ・ ${sum('area',fs)}a</small></div><div class="mt" style="--hc:${ST[sc>=80?0:sc>=60?1:sc>=35?2:3][2]}"><i style="width:${sc}%"></i></div><small class="mut">平均 ${sc}点</small><div class="dots">${fs.map(f=>`<i style="--hc:${ST[f.st][2]}" title="${f.name}"></i>`).join('')}</div></div>`}).join('')}</div></div></section>`};
+
+const COLS=[['name','農園'],['score','健康スコア',1],['q','秀品率',1],['lp','人時生産性',1],['yld','反収',1],['lc','人件費率',1],['sop','SOP導入',1],['sen','センサー',1],['cons','担当']];
+function rows(){const t=S.q.trim();let a=F.filter(f=>(S.fst==='all'||f.st===+S.fst)&&(!t||(f.name+f.pref+f.city+f.reg).includes(t)));
+ const k=S.sort.k;return a.sort((x,y)=>(k==='name'?x.name.localeCompare(y.name,'ja'):x[k]-y[k])*S.sort.d)}
+function ftab(){const a=rows();if(!a.length)return `<p class="empty">「${esc(S.q)}」に当てはまる農園はありません。</p>`;
+ return `<table><thead><tr>${COLS.map(([k,l,r])=>`<th class="${r?'r':''} ${S.sort.k===k?'on':''}"><button data-act="sort" data-k="${k}">${l}${S.sort.k===k?(S.sort.d>0?' ↑':' ↓'):''}</button></th>`).join('')}</tr></thead><tbody>
+ ${a.map(f=>`<tr class="rw" data-act="farm" data-i="${f.i}"><td class="nm"><a href="#farm-${f.i}">${f.name}</a><small>${f.pref}県${f.city} ・ ${f.area}a</small></td><td><div class="scn" style="justify-content:flex-end"><b>${f.score}</b><div class="mt" style="--hc:${ST[f.st][2]}"><i style="width:${f.score}%"></i></div>${chip(f)}</div></td>
+ <td class="r n">${f1(f.q)}%</td><td class="r n">${f1(f.lp)}kg</td><td class="r n">${f1(f.yld)}t</td><td class="r n" ${f.lc>AVG.lc+3?'style="color:var(--red)"':''}>${f1(f.lc)}%</td><td class="r n">${f.sop}%</td><td class="r n" ${f.sen<80?'style="color:var(--red)"':''}>${f.sen}%</td><td>${CONS[f.cons][0]}</td></tr>`).join('')}</tbody></table>`}
+R.farms=()=>`<section class="card"><div class="ch"><div class="flt">${[['all','すべて']].concat(ST.map((s,i)=>[i,s[0]])).map(([v,l])=>`<button class="${String(S.fst)===String(v)?'on':''}" data-act="fst" data-v="${v}">${l}${v==='all'?'':' '+cnt(v)}</button>`).join('')}</div><span class="sp"></span><label class="srch">${I('search',17)}<input id="q" type="search" placeholder="農園名・県・地域" value="${esc(S.q)}" aria-label="農園を探す"></label></div>
+ <div class="scroll" id="ftab" style="padding-bottom:12px">${ftab()}</div></section>`;
+
+R.farm=()=>{const f=F[S.fi],is=issues(f);
+ const M=[['秀品率','q','%',55,85,1],['人時生産性','lp','kg',5,12,1],['反収','yld','t',3,6,1],['人件費率','lc','%',25,45,-1],['SOP導入','sop','%',0,100,1],['センサー稼働','sen','%',50,100,1]];
+ const v=inv(f);
+ return `<div class="g2"><section class="card"><div class="ch"><h2>全体との比較</h2><span class="hint">縦線＝${N}農園の平均</span></div><div class="cb">${M.map(([l,k,u,a,b,dir])=>{const d=(f[k]-AVG[k])*dir,dec=k==='sop'||k==='sen'?0:1;
+  return `<div class="cmp"><span>${l}</span><div class="tr"><i style="width:${nz(f[k],a,b)*100}%;${d<0?'background:#F4A3B0':''}"></i><u style="left:${nz(AVG[k],a,b)*100}%"></u></div><div class="v">${f[k].toFixed(dec)}${u}<small class="${d>=0?'up':'dw'}">平均比 ${(f[k]-AVG[k])>=0?'+':'−'}${Math.abs(f[k]-AVG[k]).toFixed(dec)}${u==='%'?'pt':u}</small></div></div>`}).join('')}</div></section>
+ <section class="card"><div class="ch"><h2>健康スコア</h2>${chip(f)}</div><div class="cb"><div class="sc"><b class="n">${f.score}</b><span class="mut">/ 100点 ・ ${N}農園中 ${[...F].sort((a,b)=>b.score-a.score).findIndex(x=>x.i===f.i)+1}位</span></div>
+  ${f.parts.map(p=>`<div class="comp"><span>${p[0]}</span><div class="mt" style="--hc:${ST[f.st][2]}"><i style="width:${p[2]*100}%"></i></div><em>${f1(p[1]*p[2])}/${p[1]}</em></div>`).join('')}
+  <h4>いまの課題</h4><div class="tags">${is.length?is.map(x=>`<span class="chip ${x[1]}">${x[0]}</span>`).join(''):'<span class="chip s0">大きな課題はありません</span>'}</div></div></section></div>
+ <div class="g2"><section class="card"><div class="ch"><h2>週ごとの秀品率</h2><span class="hint">今季 11月〜</span></div><div class="cb"><div class="fig sm" data-fig="trend" role="img" aria-label="週ごとの秀品率の推移"></div>
+  <div class="legend"><span><i class="ln" style="--hc:var(--red)"></i>${f.short}</span><span><i class="ln" style="--hc:#C9A3A9"></i>${N}農園の平均</span></div></div></section>
+ <section class="card"><div class="ch"><h2>人・研修・ノウハウ</h2></div><div class="cb"><dl class="kv"><dt>スタッフ</dt><dd>${f.staff}名（60代 ${f.s60}名）</dd><dt>研修修了</dt><dd>${f.tr}%</dd><dt>計画届</dt><dd>${f.plan}</dd><dt>出荷見込み</dt><dd>${f1(f.ship)}t ・ ${yen(f.price)}/kg</dd></dl>
+  <h4>標準作業の導入</h4><div class="tags">${SOPS.map(s=>{const x=A[f.i][s.id];return `<span class="chip ${x===2?'s0':x===1?'s2':'sg'}" title="${s.t}">${s.id} ${x===2?'導入':x===1?'配信済み':'未導入'}</span>`}).join('')}</div></div></section></div>
+ <div class="g2"><section class="card"><div class="ch"><h2>訪問とやりとり</h2></div><div class="cb"><label for="lg" class="hint" style="display:block;margin-bottom:6px">記録を残す（担当と本部で共有されます）</label><textarea id="lg" placeholder="例：収穫ピークのシフトを確認。来週から新人2名をペアで配置"></textarea>
+  <div class="row"><button class="btn red" data-act="log">${I('check',17,2.4)}記録する</button></div>${LOG[f.i].map((l,j)=>`<div class="lg ${l.n?'new':''}"><time>${l.d}</time><span><b>${esc(l.w)}</b>${esc(l.t)}</span></div>`).join('')}</div></section>
+ <section class="card"><div class="ch"><h2>契約と請求</h2><span class="chip ${INV[f.i]?'s0':'s2'}">1月分 ${INV[f.i]?'発行済み':'未発行'}</span></div><div class="cb"><dl class="kv"><dt>契約</dt><dd>BerryOps フランチャイズ（${jn(f)}〜）</dd><dt>月額利用料</dt><dd>${yen(v.fee)}</dd><dt>ロイヤリティ</dt><dd>${yen(v.roy)}（1月の売上の3%）</dd><dt>研修費</dt><dd>${v.trn?yen(v.trn):'なし'}</dd><dt>1月分の合計</dt><dd class="n" style="font-size:20px">${yen(invT(f))}</dd></dl>
+  ${INV[f.i]?'':`<div class="row" style="justify-content:flex-start;margin-top:16px"><button class="btn pri" data-act="inv" data-id="${f.i}">${I('send',16)}請求書を発行</button></div>`}<p class="note">料金体系は仮置きです。</p></div></section></div>`};
+
+R.sop=()=>`<section class="card"><div class="ch"><h2>標準作業（SOP）</h2><span class="hint">効果は導入した農園の前後比較</span></div><div class="cb">${SOPS.map(s=>{const ad=adopted(s.id),pd=pending(s.id);
+ return `<div class="sop"><span class="id">${s.id}</span><div><b>${s.t}</b><small>発案：${F[s.o].name} ・ ${s.k} ・ <span class="${s.beta?'':'up'}" style="font-weight:700">${s.eff}</span></small></div><div class="ad"><strong>${ad}/${N}</strong>農園で導入<div class="mt" style="margin-top:6px"><i style="width:${ad/N*100}%"></i></div></div>
+ <div class="bt">${s.beta?'<span class="chip s2">検証中 ・ 2農園で試行</span>':pd?`<button class="btn sm pri" data-act="deliver" data-s="${s.id}">${I('send',15)}未配信の${pd}農園へ配信</button>`:'<span class="chip s0">全農園に配信済み</span>'}</div></div>`}).join('')}</div></section>
+ <section class="card"><div class="ch"><h2>農園 × 標準作業</h2><span class="legend" style="margin:0"><span><i class="o" style="--hc:var(--red)"></i>導入</span><span><i class="o" style="--hc:var(--amber-s);box-shadow:inset 0 0 0 2.5px #E39A2D"></i>配信済み・未導入</span><span><i class="o" style="--hc:#E7D3D5;width:8px;height:8px"></i>未配信</span></span></div>
+ <div class="scroll" style="padding-bottom:12px"><table class="hm"><thead><tr><th style="text-align:left">農園</th>${SOPS.map(s=>`<th title="${s.t}">${s.id}</th>`).join('')}</tr></thead><tbody>${F.map(f=>`<tr><td class="nm"><a href="#farm-${f.i}">${f.name}</a></td>${SOPS.map(s=>`<td><i class="c c${A[f.i][s.id]}" aria-label="${s.id} ${['未配信','配信済み','導入'][A[f.i][s.id]]}"></i></td>`).join('')}</tr>`).join('')}</tbody></table></div></section>`;
+
+R.people=()=>{const st=[['完了',['完了']],['受講中',['受講中']],['準備・提出済み',['準備中','提出済み']],['未着手',['未着手']]];
+ return `<div class="g2"><section class="card"><div class="ch"><h2>第4期 リスキリング研修</h2><span class="hint">2029年10月〜2030年3月 ・ ${F.filter(f=>f.plan==='受講中').length}農園 ・ いまは5か月目</span></div><div class="cb"><div class="mods">${MODS.map((m,i)=>`<div class="mod ${i<4?'dn':i===4?'now':''}"><em>${m[1]} ・ ${i<4?'修了':i===4?'受講中':'これから'}</em><b>${m[0]}</b></div>`).join('')}</div>
+  <p class="note">各回は農園の BerryOps の実データを教材に使います。修了者は現場の作業案内とスキル表に自動で反映されます。</p></div></section>
+ <section class="card"><div class="ch"><h2>計画届</h2></div><div class="cb"><div class="stat">${st.map(([l,ks])=>`<div><b>${F.filter(f=>ks.includes(f.plan)).length}</b>${l}</div>`).join('')}</div>
+  <p class="note">助成金は人材開発支援助成金を想定した試算です。この制度は令和8年度までのもので、2030年に使える制度は年度ごとに確認が必要です。</p></div></section></div>
+ <section class="card"><div class="ch"><h2>農園ごとの人材</h2><span class="hint">60代の割合が50%以上の農園を赤で表示</span></div><div class="scroll" style="padding-bottom:12px"><table><thead><tr><th>農園</th><th class="r">スタッフ</th><th>60代の割合</th><th>研修修了</th><th>計画届</th><th class="r">助成金（試算・仮）</th><th></th></tr></thead><tbody>
+ ${F.map(f=>{const r=f.s60/f.staff,sc={完了:'s0',受講中:'s1',提出済み:'s1',準備中:'s2',未着手:'s3'}[f.plan];return `<tr><td class="nm"><a href="#farm-${f.i}">${f.name}</a><small>${f.pref}県</small></td><td class="r n">${f.staff}名</td><td><div class="scn"><b style="${r>=.5?'color:var(--red)':''}">${Math.round(r*100)}</b><div class="mt" style="--hc:${r>=.5?'var(--red)':'#C9A3A9'};width:90px"><i style="width:${r*100}%"></i></div></div></td>
+ <td><div class="scn"><b>${f.tr}</b><div class="mt" style="--hc:var(--green);width:90px"><i style="width:${f.tr}%"></i></div></div></td><td><span class="chip ${sc}">${f.plan}</span></td><td class="r n">${f.plan==='完了'?'<span class="mut">受給済み</span>':cm(f.staff*18)+'万円'}</td>
+ <td class="r">${f.plan==='未着手'||f.plan==='準備中'?`<button class="btn sm" data-act="plan" data-id="${f.i}">${f.plan==='未着手'?'準備を始める':'提出済みにする'}</button>`:''}</td></tr>`}).join('')}</tbody></table></div></section>`};
+
+R.sales=()=>{const CH=[['市場出荷',38,'#E1243B'],['共同出荷',22,'#8E1A30'],['ギフト・百貨店',14,'#E8781A'],['直売・観光農園',12,'#1F9A5C'],['EC',9,'#3466C2'],['加工',5,'#B08A6A']],srt=[...F].sort((a,b)=>b.price-a.price),mx=1600,mn=1000;
+ return `<div class="g2 e"><section class="card"><div class="ch"><h2>販路の内訳</h2><span class="hint">今季の売上見込み</span></div><div class="cb"><div class="mix">${CH.map(c=>`<i style="--hc:${c[2]};width:${c[1]}%" title="${c[0]} ${c[1]}%"></i>`).join('')}</div>
+  ${CH.map(c=>`<div class="mrow"><i style="--hc:${c[2]}"></i><span>${c[0]}</span><em class="mut">${cm(TOT.sales*c[1]/100)}万円</em><em>${c[1]}%</em></div>`).join('')}</div></section>
+ <section class="card"><div class="ch"><h2>BerryOps 認定</h2><span class="chip s0">${F.filter(f=>f.cert).length}農園</span></div><div class="cb"><p class="note" style="margin:0 0 12px">秀品率75%以上、かつ標準作業の導入85%以上の農園に「BerryOps 認定」の表示を許可。ギフト・百貨店の取引は認定農園に限ります。</p>
+  ${F.filter(f=>f.cert).sort((a,b)=>b.q-a.q).map(f=>`<div class="mrow" style="grid-template-columns:minmax(0,1fr) auto auto"><a href="#farm-${f.i}" style="font-weight:900;text-decoration:none">${f.name}</a><em class="mut">${f1(f.q)}%</em><em>${yen(f.price)}</em></div>`).join('')}
+  <h4>あと少しで認定</h4><div class="tags">${F.filter(f=>!f.cert&&f.q>=72).map(f=>`<span class="chip s2">${f.short} ・ ${f.q<75?'秀品率 '+f1(f.q)+'%':'SOP '+f.sop+'%'}</span>`).join('')}</div></div></section></div>
+ <section class="card"><div class="ch"><h2>農園別の単価</h2><span class="hint">濃い色＝BerryOps 認定 ・ 縦線＝平均 ${yen(AVG.price)}/kg</span></div><div class="cb">${srt.map(f=>`<div class="pr"><a href="#farm-${f.i}" style="text-decoration:none;font-weight:700">${f.short}</a><div class="tr"><i class="${f.cert?'ct':''}" style="width:${nz(f.price,mn,mx)*100}%"></i><u style="left:${nz(AVG.price,mn,mx)*100}%"></u></div><em>${yen(f.price)}</em></div>`).join('')}</div></section>`};
+
+R.finance=()=>`<div class="g2"><section class="card"><div class="ch"><h2>本部の月次収益</h2><span class="hint">単位 万円 ・ 2月は見込み</span></div><div class="cb"><div class="fig" data-fig="rev" role="img" aria-label="月別の本部収益"></div>
+ <div class="legend"><span><i style="--hc:var(--wine)"></i>システム利用料</span><span><i style="--hc:var(--red)"></i>ロイヤリティ</span><span><i style="--hc:#F4A3B0"></i>研修・コンサル</span></div></div></section>
+ <section class="card"><div class="ch"><h2>料金体系（仮）</h2></div><div class="cb"><dl class="kv"><dt>システム利用料</dt><dd>月額 ${yen(FEE)}（センサー・端末・BerryOps 一式）</dd><dt>ロイヤリティ</dt><dd>売上の3%（出荷実績から毎月計算）</dd><dt>研修</dt><dd>受講中は月額 ${yen(TRF)}</dd><dt>農園の負担</dt><dd>美作農園で売上の約${f1((FEE*12/1e4+F[0].sales*ROY)/F[0].sales*100)}%</dd></dl>
+ <p class="note">ロイヤリティを売上連動にして、本部と農園の利害をそろえます。金額はすべて検討用の仮置きです。</p></div></section></div>
+ <section class="card"><div class="ch"><h2>1月分の請求</h2><span class="hint">合計 ${yen(sum(invT))}</span></div><div class="scroll" style="padding-bottom:12px"><table><thead><tr><th>農園</th><th class="r">利用料</th><th class="r">ロイヤリティ</th><th class="r">研修</th><th class="r">合計</th><th>状態</th></tr></thead><tbody>
+ ${F.map(f=>{const v=inv(f);return `<tr><td class="nm"><a href="#farm-${f.i}">${f.name}</a></td><td class="r n">${yen(v.fee)}</td><td class="r n">${yen(v.roy)}</td><td class="r n">${v.trn?yen(v.trn):'—'}</td><td class="r n" style="font-weight:700">${yen(invT(f))}</td><td>${INV[f.i]?'<span class="chip s0">発行済み</span>':`<button class="btn sm pri" data-act="inv" data-id="${f.i}">発行する</button>`}</td></tr>`}).join('')}</tbody></table></div></section>`;
+
+R.pipeline=()=>`<div class="kan">${STAGES.map((s,si)=>{const ps=P.filter(p=>p.st===si);return `<section class="col"><h3>${s}<span>${si===5?N+ps.length:ps.length}</span></h3>
+ ${si===5?`<div class="pc live"><b>加盟中 ${N}農園</b><span class="m">${f1(TOT.area/100)}ha ・ 平均 ${Math.round(AVG.score)}点</span></div>`:''}
+ ${ps.map(p=>`<div class="pc ${si===5?'live':''}"><b>${p.name}</b><span class="m">${p.pref}県 ・ ${p.area}a</span><span class="m">担当 ${CONS[p.cons][0]}</span><span>想定売上 <b class="n" style="font-size:15px;white-space:nowrap">年${cm(p.area*4.6*1350/100)}万円</b></span><span class="m">${si===5?'2/14 稼働開始':esc(p.next)}</span>${si<5?`<button class="btn sm" data-act="adv" data-id="${p.id}">${STAGES[si+1]}へ進める${I('arrow',15)}</button>`:''}</div>`).join('')}</section>`}).join('')}</div>
+ <p class="note" style="margin:0 6px">農園診断では土壌・設備・人員を調べ、加盟後3年の収支見込みを示します。稼働の初月はセンサー設置と出退勤端末の導入から始めます。</p>`;
+
+// charts
+const FG={};
+FG.quad=(W,H)=>{const sm=W<520,m={l:sm?38:50,r:14,t:14,b:sm?40:46},x0=5,x1=12,y0=56,y1=86,X=v=>m.l+(v-x0)/(x1-x0)*(W-m.l-m.r),Y=v=>m.t+(1-(v-y0)/(y1-y0))*(H-m.t-m.b),ax=X(AVG.lp),ay=Y(AVG.q);
+ let g=`<rect x="${ax}" y="${m.t}" width="${W-m.r-ax}" height="${ay-m.t}" fill="#E6F5EC" opacity=".7"/><rect x="${m.l}" y="${ay}" width="${ax-m.l}" height="${H-m.b-ay}" fill="#FDEEF0"/>`;
+ for(let v=6;v<=11;v++)if(!sm||v%2===0)g+=`<line x1="${X(v)}" x2="${X(v)}" y1="${m.t}" y2="${H-m.b}" stroke="#F2E2E3"/><text x="${X(v)}" y="${H-m.b+18}" text-anchor="middle">${v}</text>`;
+ for(let v=60;v<=85;v+=5)g+=`<line x1="${m.l}" x2="${W-m.r}" y1="${Y(v)}" y2="${Y(v)}" stroke="#F2E2E3"/><text x="${m.l-8}" y="${Y(v)+4}" text-anchor="end">${v}%</text>`;
+ g+=`<line x1="${ax}" x2="${ax}" y1="${m.t}" y2="${H-m.b}" stroke="#8C6B70" stroke-dasharray="4 4"/><line x1="${m.l}" x2="${W-m.r}" y1="${ay}" y2="${ay}" stroke="#8C6B70" stroke-dasharray="4 4"/>`;
+ g+=`<text x="${W-m.r}" y="${H-4}" text-anchor="end">人時生産性 kg/時 →</text><text class="q" x="${m.l+10}" y="${m.t+20}" style="fill:var(--mut)">↑ 秀品率</text>`;
+ g+=`<text class="q" x="${W-m.r-10}" y="${m.t+20}" text-anchor="end" style="fill:var(--green)">模範</text><text class="q" x="${m.l+10}" y="${H-m.b-12}" style="fill:var(--red)">重点支援</text>`;
+ const boxes=[{x:W-m.r-50,y:m.t+4,w:42,h:20},{x:m.l+6,y:m.t+4,w:76,h:20},{x:m.l+6,y:H-m.b-28,w:66,h:20}];
+ const pts=F.map(f=>({f,x:X(f.lp),y:Y(f.q),r:(sm?3:5)+Math.sqrt(f.area)*(sm?1:1.35)}));pts.forEach(p=>boxes.push({x:p.x-p.r,y:p.y-p.r,w:2*p.r,h:2*p.r}));
+ [...pts].sort((a,b)=>b.f.area-a.f.area).forEach(p=>g+=`<g class="pt" data-act="farm" data-i="${p.f.i}" tabindex="0" role="link" aria-label="${p.f.name}"><circle cx="${p.x}" cy="${p.y}" r="${p.r}" fill="${ST[p.f.st][2]}" fill-opacity=".88" stroke="#fff" stroke-width="2"/><title>${p.f.name}　秀品率 ${f1(p.f.q)}% ・ ${f1(p.f.lp)}kg/時 ・ ${p.f.area}a</title></g>`);
+ const hit=b=>boxes.some(o=>b.x<o.x+o.w&&b.x+b.w>o.x&&b.y<o.y+o.h&&b.y+b.h>o.y);
+ [...pts].sort((a,b)=>b.f.score-a.f.score).forEach(p=>{const w=p.f.short.length*12.5+2,h=15;
+  for(const[cx,cy]of[[p.x+p.r+4,p.y-h/2],[p.x-p.r-4-w,p.y-h/2],[p.x-w/2,p.y-p.r-3-h],[p.x-w/2,p.y+p.r+3]]){const b={x:cx,y:cy,w,h};if(cx<m.l||cx+w>W-m.r||cy<m.t||cy+h>H-m.b||hit(b))continue;boxes.push(b);g+=`<text class="lb" x="${cx+1}" y="${cy+h-3}">${p.f.short}</text>`;break}});
+ return g};
+FG.ship=(W,H)=>{const sm=W<520,m={l:sm?30:40,r:8,t:24,b:28},n=SHIP.length,bw=(W-m.l-m.r)/n,mx=Math.max(...SHIP.map(s=>Math.max(s.plan,s.fc)))*1.12,Y=v=>m.t+(1-v/mx)*(H-m.t-m.b),st=mx>90?20:10;
+ let g=`<defs><pattern id="hat" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="6" height="6" fill="#FCD3D9"/><rect width="2" height="6" fill="#F37185"/></pattern></defs>`;
+ for(let v=0;v<mx;v+=st)g+=`<line x1="${m.l}" x2="${W-m.r}" y1="${Y(v)}" y2="${Y(v)}" stroke="#F2E2E3"/><text x="${m.l-6}" y="${Y(v)+4}" text-anchor="end">${v}</text>`;
+ SHIP.forEach((s,i)=>{const x=m.l+i*bw+bw*.2,w=bw*.6,b=Y(0);
+  g+=`<rect x="${x}" y="${Y(s.fc)}" width="${w}" height="${b-Y(s.fc)}" rx="5" fill="${s.a!==undefined&&i<3?'#E1243B':'url(#hat)'}"/>`;
+  if(i===3)g+=`<rect x="${x}" y="${Y(s.a)}" width="${w}" height="${b-Y(s.a)}" rx="5" fill="#E1243B"/>`;
+  g+=`<line x1="${x-5}" x2="${x+w+5}" y1="${Y(s.plan)}" y2="${Y(s.plan)}" stroke="#2B0A10" stroke-width="2.5" stroke-linecap="round"/>`;
+  if(!sm)g+=`<text x="${x+w/2}" y="${Math.min(Y(s.fc),Y(s.plan))-8}" text-anchor="middle" style="fill:var(--ink);font-weight:600">${Math.round(i===3?s.a:s.fc)}${i===3?'+':''}</text>`;
+  g+=`<text x="${x+w/2}" y="${H-8}" text-anchor="middle" style="${i===3?'fill:var(--ink);font-weight:700':''}">${s.m}</text>`});
+ return g};
+FG.rev=(W,H)=>{const sm=W<520,m={l:sm?34:44,r:8,t:14,b:28},n=REV.length,bw=(W-m.l-m.r)/n,tot=r=>r.fee+r.roy+r.trn,mx=Math.max(...REV.map(tot))*1.1,Y=v=>m.t+(1-v/mx)*(H-m.t-m.b),st=mx>500?200:100;
+ let g='';for(let v=0;v<mx;v+=st)g+=`<line x1="${m.l}" x2="${W-m.r}" y1="${Y(v)}" y2="${Y(v)}" stroke="#F2E2E3"/><text x="${m.l-6}" y="${Y(v)+4}" text-anchor="end">${v}</text>`;
+ REV.forEach((r,i)=>{const x=m.l+i*bw+bw*.18,w=bw*.64;let y0=0;g+=`<g opacity="${r.est?.55:1}"><title>${r.y}年${r.lab} ${Math.round(tot(r))}万円</title>`;
+  [[r.fee,'#7A0A1E'],[r.roy,'#E1243B'],[r.trn,'#F4A3B0']].forEach(([v,c])=>{g+=`<rect x="${x}" y="${Y(y0+v)}" width="${w}" height="${Math.max(0,Y(y0)-Y(y0+v)-1.5)}" fill="${c}" rx="2"/>`;y0+=v});
+  g+=`</g>`;if(!sm||i%2===1)g+=`<text x="${x+w/2}" y="${H-8}" text-anchor="middle">${r.lab}</text>`});
+ return g};
+FG.trend=(W,H)=>{const f=F[S.fi],n=15,sm=W<520,m={l:sm?34:40,r:12,t:12,b:28};rs=101+f.i*7;
+ const mk=(end,dr)=>{let a=[];for(let k=0;k<n;k++)a.push(end-(n-1-k)*dr+(rnd()-.5)*2.2);a[n-1]=end;return a};
+ const s1=mk(f.q,f.i===0?.28:.12),s2=mk(AVG.q,.1),all=s1.concat(s2),lo=Math.floor(Math.min(...all)/2)*2-2,hi=Math.ceil(Math.max(...all)/2)*2+2;
+ const X=k=>m.l+k/(n-1)*(W-m.l-m.r),Y=v=>m.t+(1-(v-lo)/(hi-lo))*(H-m.t-m.b),st=hi-lo>16?4:2;
+ let g='';for(let v=lo;v<=hi;v+=st)g+=`<line x1="${m.l}" x2="${W-m.r}" y1="${Y(v)}" y2="${Y(v)}" stroke="#F2E2E3"/><text x="${m.l-6}" y="${Y(v)+4}" text-anchor="end">${v}</text>`;
+ [['11月',0],['12月',4],['1月',8.5],['2月',13]].forEach(([l,k])=>g+=`<text x="${X(k)}" y="${H-8}" text-anchor="middle">${l}</text>`);
+ const pl=a=>a.map((v,k)=>(k?'L':'M')+X(k).toFixed(1)+' '+Y(v).toFixed(1)).join('');
+ g+=`<path d="${pl(s2)}" fill="none" stroke="#C9A3A9" stroke-width="2" stroke-dasharray="5 4"/><path d="${pl(s1)}" fill="none" stroke="#E1243B" stroke-width="3" stroke-linejoin="round"/><circle cx="${X(n-1)}" cy="${Y(f.q)}" r="5" fill="#E1243B" stroke="#fff" stroke-width="2"/>`;
+ return g};
+function drawFig(el){const W=el.clientWidth,H=el.clientHeight;if(!W)return;el.innerHTML=`<svg viewBox="0 0 ${W} ${H}" width="${W}" height="${H}">${FG[el.dataset.fig](W,H)}</svg>`}
+const ro=new ResizeObserver(es=>es.forEach(e=>drawFig(e.target)));
+function render(){ro.disconnect();band();document.getElementById('view').innerHTML=R[S.view]();document.querySelectorAll('[data-fig]').forEach(f=>ro.observe(f))}
+function go(){const h=location.hash.slice(1),m=h.match(/^farm-(\d+)$/);if(m&&F[+m[1]]){S.view='farm';S.fi=+m[1]}else S.view=R[h]&&h!=='farm'?h:'overview';render();window.scrollTo(0,0)}
+
+function toast(m){const t=document.getElementById('toast');t.innerHTML=I('check',18,2.8)+'<span></span>';t.lastChild.textContent=m;t.classList.add('show');clearTimeout(t._h);t._h=setTimeout(()=>t.classList.remove('show'),2800)}
+function modal(title,inner,btns){document.getElementById('modal').innerHTML=`<div class="modal" data-act="close"><div class="box" role="dialog" aria-modal="true" aria-label="${title}"><div class="ch" style="padding-bottom:16px"><h2>${title}</h2><span class="sp"></span>${btns}<button class="btn sm" data-act="close">閉じる</button></div>${inner}<div style="height:24px"></div></div></div>`}
+function report(){const c=ST.map((s,i)=>s[0]+cnt(i)).join('／'),op=S.alerts.filter(a=>!a.done);
+ return `【BerryOps 本部 週次レポート】${DL.split('（')[0]}\n\n■ 全体\n・加盟 ${N}農園（${f1(TOT.area/100)}ha）\n・今季の出荷は計画比 ${RATIO}%、見込み ${Math.round(SEASON)}t\n・健康スコア：${c}\n\n■ 要対応（${op.length}件）\n${op.map(a=>'・'+a.t).join('\n')||'・なし'}\n\n■ ノウハウ\n・「摘葉は朝9時まで」導入 ${adopted('S3')}/${N}農園（配信済み・未導入 ${F.filter(f=>A[f.i].S3===1).length}）\n\n■ 収支\n・直近12か月の本部収益 ${cm(REV12)}万円\n・1月分の請求 未発行 ${INV.filter(x=>!x).length}件\n\n■ 加盟\n・検討中 ${P.filter(p=>p.st<5).length}件、うち契約以降 ${P.filter(p=>p.st>=3&&p.st<5).length}件`}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-act]');if(!b)return;const a=b.dataset.act,id=+b.dataset.id;
+ switch(a){
+  case 'farm':if(!e.target.closest('a'))location.hash='farm-'+b.dataset.i;return;
+  case 'alert':{const x=S.alerts.find(q=>q.id===id);x.done=true;if(x.fx)x.fx();toast(x.m);break}
+  case 'sort':{const k=b.dataset.k;S.sort=S.sort.k===k?{k,d:-S.sort.d}:{k,d:k==='lc'||k==='name'||k==='cons'?1:-1};document.getElementById('ftab').innerHTML=ftab();return}
+  case 'fst':S.fst=b.dataset.v;break;
+  case 'deliver':{const s=b.dataset.s,n=pending(s);deliver(s);toast(`${s} を${n}農園の BerryOps に配信しました。現場の作業案内に表示されます`);break}
+  case 'plan':{const f=F[id];f.plan=f.plan==='未着手'?'準備中':'提出済み';toast(`${f.name}：計画届を「${f.plan}」にしました`);break}
+  case 'inv':INV[id]=1;toast(`${F[id].name}に1月分の請求書を発行しました`);break;
+  case 'invall':{const n=INV.filter(x=>!x).length;INV.fill(1);toast(`${n}件の請求書を発行しました`);break}
+  case 'adv':{const p=P[id];p.st++;toast(p.st===5?`${p.name}が稼働しました。初月はセンサーと出退勤端末の設置から始めます`:`${p.name}を「${STAGES[p.st]}」に進めました`);break}
+  case 'step':location.hash='farm-'+((S.fi+(+b.dataset.d)+N)%N);return;
+  case 'log':{const t=document.getElementById('lg').value.trim();if(!t){toast('記録する内容を入力してください');document.getElementById('lg').focus();return}LOG[S.fi].forEach(l=>l.n=0);LOG[S.fi].unshift({d:'2/14',w:'小林',t,n:1});toast('記録しました。担当コンサルタントにも共有されます');break}
+  case 'report':modal('週次レポート',`<pre id="pre"></pre>`,`<button class="btn sm pri" data-act="copy">${I('copy',15)}コピー</button>`);document.getElementById('pre').textContent=report();return;
+  case 'csv':modal('加盟農園の一覧',`<pre id="pre"></pre><p class="note" style="padding:0 26px">表計算ソフトにそのまま貼り付けられます（タブ区切り）。</p>`,`<button class="btn sm pri" data-act="copy">${I('copy',15)}コピー</button>`);
+   document.getElementById('pre').textContent=['農園\t県\t面積a\tスコア\t状態\t秀品率%\t人時生産性kg\t反収t\t人件費率%\tSOP%\tセンサー%\t担当'].concat(rows().map(f=>[f.name,f.pref,f.area,f.score,ST[f.st][0],f.q,f.lp,f.yld,f.lc,f.sop,f.sen,CONS[f.cons][0]].join('\t'))).join('\n');return;
+  case 'msg':modal(`${F[S.fi].name}へメッセージ`,`<div class="in"><label for="mt" class="hint" style="display:block;margin-bottom:6px">農園の BerryOps（経営画面）に届きます</label><textarea id="mt" placeholder="例：来週の訪問は火曜10時でお願いします"></textarea></div>`,`<button class="btn sm red" data-act="send">${I('send',15)}送る</button>`);setTimeout(()=>document.getElementById('mt').focus(),50);return;
+  case 'send':{const t=document.getElementById('mt').value.trim();if(!t){toast('メッセージを入力してください');return}document.getElementById('modal').innerHTML='';toast(`${F[S.fi].name}に送りました（デモのため実際には届きません）`);return}
+  case 'copy':{const t=document.getElementById('pre').textContent;navigator.clipboard.writeText(t).then(()=>toast('コピーしました'),()=>toast('コピーできませんでした。選択してコピーしてください'));return}
+  case 'close':if(e.target===b||b.tagName==='BUTTON')document.getElementById('modal').innerHTML='';return;
+ }
+ const y=window.scrollY;render();window.scrollTo(0,y)});
+document.addEventListener('input',e=>{if(e.target.id==='q'){S.q=e.target.value;document.getElementById('ftab').innerHTML=ftab()}});
+document.addEventListener('keydown',e=>{if(e.key==='Escape')document.getElementById('modal').innerHTML='';if(e.key==='Enter'&&e.target.matches('g.pt'))location.hash='farm-'+e.target.dataset.i});
+window.addEventListener('hashchange',go);
+let sd=7,g='';const rn=()=>(sd=sd*16807%2147483647)/2147483647;
+for(let y=200;y<540;y+=32)for(let x=96;x<446;x+=36){const xx=x+((y/32|0)%2)*18+(rn()-.5)*12,yy=y+(rn()-.5)*10,dx=(xx-268)/176,dy=(yy-345)/195,r2=dx*dx+dy*dy;const taper=yy>420?Math.abs(xx-270)/(176*(1-(yy-420)/140)):0;if(r2>.86||taper>.9||yy<205)continue;const k=1-.55*r2,a=((xx-268)*.18).toFixed(1);
+ g+=`<g transform="translate(${xx.toFixed(1)} ${yy.toFixed(1)}) rotate(${a}) scale(${k.toFixed(2)})"><ellipse rx="6" ry="8.5" fill="#3E030D" opacity=".38"/><ellipse cx="1.2" cy="1.6" rx="4.6" ry="6.4" fill="#FF7A8C" opacity=".18"/><ellipse cx="-.6" cy="-1" rx="2.3" ry="3.8" fill="url(#bSeed)" opacity=".92"/></g>`}
+document.getElementById('seeds').innerHTML=g;
+const leaf=(a,L,w,f)=>{const cx=270,cy=170,r=a*Math.PI/180,tx=cx+L*Math.cos(r),ty=cy+L*Math.sin(r),mx=cx+L*.5*Math.cos(r),my=cy+L*.5*Math.sin(r),px=-Math.sin(r)*w,py=Math.cos(r)*w,bend=L*.12;
+ return `<path d="M${cx} ${cy}Q${(mx+px).toFixed(1)} ${(my+py+bend).toFixed(1)} ${tx.toFixed(1)} ${(ty+bend*.6).toFixed(1)}Q${(mx-px).toFixed(1)} ${(my-py+bend).toFixed(1)} ${cx} ${cy}Z" fill="${f}"/><path d="M${cx} ${cy}Q${mx.toFixed(1)} ${(my+bend).toFixed(1)} ${(tx-(tx-cx)*.12).toFixed(1)} ${(ty+bend*.5).toFixed(1)}" stroke="#CFF2DA" stroke-opacity=".35" stroke-width="1.6" fill="none"/>`};
+document.getElementById('leavesB').innerHTML=[[-155,92,20],[-28,96,20],[-95,60,14]].map(([a,L,w])=>leaf(a,L,w,'url(#bLeafB)')).join('');
+document.getElementById('leaves').innerHTML=[[192,128,24],[160,142,26],[132,104,22],[104,78,18],[76,84,18],[48,112,22],[20,140,26],[-8,126,24]].map(([a,L,w])=>leaf(a,L,w,'url(#bLeaf)')).join('');
+go();
+}
+</script>
+</body>
+</html>

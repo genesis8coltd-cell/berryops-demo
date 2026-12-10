@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex,nofollow">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>BerryOps デモ</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@600&family=Zen+Kaku+Gothic+New:wght@500;700;900&display=swap">
+<style>
+:root{--red:#E1243B;--ink:#2B0A10;--mut:#8C6B70;--bg:#FFF8F6;--sh:0 18px 40px -24px rgba(120,10,30,.32),0 2px 6px -2px rgba(120,10,30,.06)}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:500 16px/1.7 "Zen Kaku Gothic New","Hiragino Sans","Yu Gothic",sans-serif;-webkit-font-smoothing:antialiased;word-break:auto-phrase}
+.band{background:radial-gradient(700px 500px at 85% 10%,rgba(255,110,128,.45),transparent 62%),linear-gradient(160deg,#E1243B 0%,#9C102B 60%,#5A0716 100%);color:#fff;padding:48px max(6vw,20px) 150px}
+.brand{display:flex;align-items:center;gap:12px;font-weight:900;font-size:22px}
+.brand i{width:36px;height:36px;border-radius:11px;background:#fff;display:grid;place-items:center}
+h1{font-weight:900;font-size:clamp(34px,5.4vw,60px);line-height:1.12;letter-spacing:-.02em;margin:40px 0 10px;text-wrap:balance}
+.band p{margin:0;font-size:17px;font-weight:700;opacity:.9;max-width:640px}
+.cards{max-width:1080px;margin:-104px auto 0;padding:0 max(6vw,20px) 48px;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:22px}
+a.card{display:flex;flex-direction:column;gap:10px;background:#fff;border-radius:28px;box-shadow:var(--sh);padding:30px 30px 26px;color:inherit;text-decoration:none;border:2px solid transparent;transition:border-color .2s,transform .2s}
+a.card:hover{border-color:var(--red);transform:translateY(-3px)}
+a.card:focus-visible{outline:3px solid #FFC2CB;outline-offset:3px}
+.tag{align-self:flex-start;font-size:13px;font-weight:700;color:var(--red);background:#FDEEF0;border-radius:999px;padding:2px 12px}
+.card h2{margin:4px 0 0;font-size:28px;font-weight:900;line-height:1.3}
+.card p{margin:0;color:var(--mut);font-size:15px}
+.go{margin-top:auto;padding-top:14px;display:flex;align-items:center;gap:8px;font-weight:700;color:var(--red)}
+.foot{text-align:center;font-size:13px;color:var(--mut);padding:0 20px 36px}
+@media (max-width:720px){.band{padding:32px 20px 128px}.cards{grid-template-columns:1fr;margin-top:-96px}a.card{padding:24px 22px 22px}}
+</style>
+</head>
+<body>
+<header class="band">
+ <div class="brand"><i><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 7.5c4.2 0 7 2.6 7 6.4C19 18 15.4 22 12 22s-7-4-7-8.1c0-3.8 2.8-6.4 7-6.4z" fill="#E1243B"/><path d="M7.5 4.5 12 7.5l4.5-3" stroke="#2F8F4E" stroke-width="2.4" fill="none" stroke-linecap="round"/></svg></i>BerryOps</div>
+ <h1>いちご農園の現場と経営を、ひとつの仕組みで</h1>
+ <p>実際に操作できるデモ画面です。パソコンでもスマートフォンでもご覧いただけます。</p>
+</header>
+<main class="cards">
+ <a class="card" href="berryops-demo.html">
+  <span class="tag">農園の画面</span>
+  <h2>現場の労務管理</h2>
+  <p>今日の現場、シフト、申請の承認、スキル、土壌センサー、経営の数字、ノウハウ、給与連携、出退勤端末。</p>
+  <span class="go">画面を開く<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>
+ </a>
+ <a class="card" href="berryops-hq.html">
+  <span class="tag">本部の画面</span>
+  <h2>本部コンソール</h2>
+  <p>加盟農園をまとめて見る構想です。品質と生産性のマップ、要対応、ノウハウ配信、人材・研修、出荷、収支、加盟の進捗。</p>
+  <span class="go">画面を開く<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>
+ </a>
+</main>
+<div class="foot">デモ用の画面です。登場する人物と数値は架空のものです。</div>
+</body>
+</html>
